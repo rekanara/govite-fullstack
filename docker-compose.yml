@@ -18,7 +18,7 @@ services:
     image: axllent/mailpit
     ports: ["8025:8025", "1025:1025"]
   minio:
-    image: quay.io/minio/minio:RELEASE.2025-02-28T09-55-16Z
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
     command: server /data --console-address ":9001"
     environment: { MINIO_ROOT_USER: minio, MINIO_ROOT_PASSWORD: minio12345 }
     ports: ["9100:9000", "9101:9001"]

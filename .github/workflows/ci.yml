@@ -20,7 +20,7 @@ jobs:
       - name: Start MinIO
         # Service containers can't pass `server /data`, so run it directly.
         run: |
-          docker run -d --name minio -p 9100:9000 -e MINIO_ROOT_USER=minio -e MINIO_ROOT_PASSWORD=minio12345 quay.io/minio/minio:RELEASE.2025-02-28T09-55-16Z server /data
+          docker run -d --name minio -p 9100:9000 -e MINIO_ROOT_USER=minio -e MINIO_ROOT_PASSWORD=minio12345 pgsty/minio:RELEASE.2026-08-04T00-00-00Z server /data
           for i in $(seq 30); do curl -sf localhost:9100/minio/health/live && exit 0; sleep 1; done; exit 1
       - run: make lint
       # Fails only on vulnerabilities our code actually calls.
