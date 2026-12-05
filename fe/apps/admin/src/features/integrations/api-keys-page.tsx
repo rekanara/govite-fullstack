@@ -22,9 +22,7 @@ import {
   TableRow,
 } from "@app/ui/components/table"
 import { ConfirmAction } from "@/components/confirm-action"
-import {
-  TableState,
-} from "@/components/list-controls"
+import { ListCard, TableState } from "@/components/list-controls"
 import { PageHeader } from "@/components/page"
 import { RequirePermission } from "@/features/auth/require-permission"
 import { apiKeysApi } from "@/features/integrations/api"
@@ -110,65 +108,69 @@ export function ApiKeysPage() {
           </Dialog>
         }
       />
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Name</TableHead>
-            <TableHead>Prefix</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead>Last used</TableHead>
-            <TableHead>Created</TableHead>
-            <TableHead className="text-right">Actions</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          <TableState
-            colSpan={6}
-            loading={keys.isLoading}
-            empty={keys.data?.length === 0}
-            error={keys.error}
-            emptyText="No API keys found."
-          />
-          {keys.data?.map((key) => (
-            <TableRow key={key.id}>
-              <TableCell>{key.name}</TableCell>
-              <TableCell>{key.prefix}…</TableCell>
-              <TableCell>
-                <Badge variant={key.isActive ? "default" : "secondary"}>
-                  {key.isActive ? "Active" : "Disabled"}
-                </Badge>
-              </TableCell>
-              <TableCell>
-                {key.lastUsedAt
-                  ? new Date(key.lastUsedAt).toLocaleString()
-                  : "—"}
-              </TableCell>
-              <TableCell>{new Date(key.createdAt).toLocaleString()}</TableCell>
-              <TableCell className="space-x-2 text-right">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() =>
-                    toggle.mutate({ id: key.id, isActive: !key.isActive })
-                  }
-                >
-                  {key.isActive ? "Disable" : "Enable"}
-                </Button>
-                <ConfirmAction
-                  trigger={
-                    <Button size="sm" variant="destructive">
-                      Delete
-                    </Button>
-                  }
-                  title="Delete API key?"
-                  description="Existing integrations using it will stop working."
-                  onConfirm={() => remove.mutate(key.id)}
-                />
-              </TableCell>
+      <ListCard>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Name</TableHead>
+              <TableHead>Prefix</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead>Last used</TableHead>
+              <TableHead>Created</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHeader>
+          <TableBody>
+            <TableState
+              colSpan={6}
+              loading={keys.isLoading}
+              empty={keys.data?.length === 0}
+              error={keys.error}
+              emptyText="No API keys found."
+            />
+            {keys.data?.map((key) => (
+              <TableRow key={key.id}>
+                <TableCell>{key.name}</TableCell>
+                <TableCell>{key.prefix}…</TableCell>
+                <TableCell>
+                  <Badge variant={key.isActive ? "success" : "neutral"}>
+                    {key.isActive ? "Active" : "Disabled"}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  {key.lastUsedAt
+                    ? new Date(key.lastUsedAt).toLocaleString()
+                    : "—"}
+                </TableCell>
+                <TableCell>
+                  {new Date(key.createdAt).toLocaleString()}
+                </TableCell>
+                <TableCell className="space-x-2 text-right">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() =>
+                      toggle.mutate({ id: key.id, isActive: !key.isActive })
+                    }
+                  >
+                    {key.isActive ? "Disable" : "Enable"}
+                  </Button>
+                  <ConfirmAction
+                    trigger={
+                      <Button size="sm" variant="destructive">
+                        Delete
+                      </Button>
+                    }
+                    title="Delete API key?"
+                    description="Existing integrations using it will stop working."
+                    onConfirm={() => remove.mutate(key.id)}
+                  />
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </ListCard>
     </RequirePermission>
   )
 }

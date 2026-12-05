@@ -37,6 +37,8 @@ import type {
 } from "@app/contracts"
 import { ConfirmAction } from "@/components/confirm-action"
 import {
+  ListCard,
+  ListToolbar,
   Pagination,
   TableState,
 } from "@/components/list-controls"
@@ -220,117 +222,119 @@ export function AnnouncementsPage() {
         }
       />
 
-      <div className="flex flex-wrap items-center gap-2">
-        <Input
-          placeholder="Search title or content…"
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value)
-            setPage(1)
-          }}
-          className="max-w-xs"
-        />
-        <Select
-          value={status}
-          onValueChange={(v) => {
-            setStatus(v)
-            setPage(1)
-          }}
-        >
-          <SelectTrigger className="w-44">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ANY}>All status</SelectItem>
-            <SelectItem value="published">Published</SelectItem>
-            <SelectItem value="draft">Draft</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
-
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Title</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead>Author</TableHead>
-            <TableHead>Published</TableHead>
-            <TableHead className="text-right">Actions</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          <TableState
-            colSpan={5}
-            loading={announcements.isPending}
-            empty={announcements.data?.data.length === 0}
-            error={announcements.error}
-            emptyText="No announcements yet."
+      <ListCard>
+        <ListToolbar>
+          <Input
+            placeholder="Search title or content…"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value)
+              setPage(1)
+            }}
+            className="max-w-xs"
           />
-          {announcements.data?.data.map((item) => (
-            <TableRow key={item.id}>
-              <TableCell>
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span className="font-medium">{item.title}</span>
-                    {item.isPinned && <Badge variant="outline">Pinned</Badge>}
-                  </div>
-                  <p className="line-clamp-2 max-w-xl text-sm text-muted-foreground">
-                    {item.content}
-                  </p>
-                </div>
-              </TableCell>
-              <TableCell>
-                <Badge
-                  variant={
-                    item.status === "published" ? "default" : "secondary"
-                  }
-                >
-                  {item.status}
-                </Badge>
-              </TableCell>
-              <TableCell>{item.authorName}</TableCell>
-              <TableCell>
-                {item.publishedAt
-                  ? new Date(item.publishedAt).toLocaleString()
-                  : "—"}
-              </TableCell>
-              <TableCell className="space-x-1 text-right">
-                <AnnouncementDialog
-                  draft={item}
-                  trigger={
-                    <Button variant="ghost" size="sm">
-                      Edit
-                    </Button>
-                  }
-                />
-                <ConfirmAction
-                  title={`Delete ${item.title}?`}
-                  description="This removes the announcement and its uploaded image if unused."
-                  confirmLabel="Delete"
-                  onConfirm={() => remove.mutate(item.id)}
-                  trigger={
-                    <Button variant="ghost" size="sm">
-                      Delete
-                    </Button>
-                  }
-                />
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          <Select
+            value={status}
+            onValueChange={(v) => {
+              setStatus(v)
+              setPage(1)
+            }}
+          >
+            <SelectTrigger className="w-44">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ANY}>All status</SelectItem>
+              <SelectItem value="published">Published</SelectItem>
+              <SelectItem value="draft">Draft</SelectItem>
+            </SelectContent>
+          </Select>
+        </ListToolbar>
 
-      <Pagination
-        page={page}
-        totalPages={announcements.data?.meta.totalPages ?? 1}
-        total={announcements.data?.meta.total}
-        onPageChange={setPage}
-        pageSize={limit}
-        onPageSizeChange={(size) => {
-          setLimit(size)
-          setPage(1)
-        }}
-      />
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Title</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead>Author</TableHead>
+              <TableHead>Published</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableState
+              colSpan={5}
+              loading={announcements.isPending}
+              empty={announcements.data?.data.length === 0}
+              error={announcements.error}
+              emptyText="No announcements yet."
+            />
+            {announcements.data?.data.map((item) => (
+              <TableRow key={item.id}>
+                <TableCell>
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium">{item.title}</span>
+                      {item.isPinned && <Badge variant="outline">Pinned</Badge>}
+                    </div>
+                    <p className="line-clamp-2 max-w-xl text-sm text-muted-foreground">
+                      {item.content}
+                    </p>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <Badge
+                    variant={
+                      item.status === "published" ? "success" : "neutral"
+                    }
+                  >
+                    {item.status}
+                  </Badge>
+                </TableCell>
+                <TableCell>{item.authorName}</TableCell>
+                <TableCell>
+                  {item.publishedAt
+                    ? new Date(item.publishedAt).toLocaleString()
+                    : "—"}
+                </TableCell>
+                <TableCell className="space-x-1 text-right">
+                  <AnnouncementDialog
+                    draft={item}
+                    trigger={
+                      <Button variant="ghost" size="sm">
+                        Edit
+                      </Button>
+                    }
+                  />
+                  <ConfirmAction
+                    title={`Delete ${item.title}?`}
+                    description="This removes the announcement and its uploaded image if unused."
+                    confirmLabel="Delete"
+                    onConfirm={() => remove.mutate(item.id)}
+                    trigger={
+                      <Button variant="ghost" size="sm">
+                        Delete
+                      </Button>
+                    }
+                  />
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+
+        <Pagination
+          page={page}
+          totalPages={announcements.data?.meta.totalPages ?? 1}
+          total={announcements.data?.meta.total}
+          onPageChange={setPage}
+          pageSize={limit}
+          onPageSizeChange={(size) => {
+            setLimit(size)
+            setPage(1)
+          }}
+        />
+      </ListCard>
     </RequirePermission>
   )
 }

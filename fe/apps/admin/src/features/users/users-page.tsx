@@ -32,6 +32,8 @@ import {
   TableRow,
 } from "@app/ui/components/table"
 import {
+  ListCard,
+  ListToolbar,
   Pagination,
   SortableHead,
   TableState,
@@ -222,255 +224,257 @@ export function UsersPage() {
         }
       />
 
-      <div className="flex flex-wrap items-center gap-2">
-        <Input
-          placeholder="Search name or email…"
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value)
-            resetPage()
-          }}
-          className="max-w-xs"
-        />
-        <Select
-          value={roleId}
-          onValueChange={(v) => {
-            setRoleId(v)
-            resetPage()
-          }}
-        >
-          <SelectTrigger className="w-44">
-            <SelectValue placeholder="All roles" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ANY}>All roles</SelectItem>
-            {roles.data?.data.map((role) => (
-              <SelectItem key={role.id} value={role.id}>
-                {role.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        <Select
-          value={status}
-          onValueChange={(v) => {
-            setStatus(v)
-            resetPage()
-          }}
-        >
-          <SelectTrigger className="w-36">
-            <SelectValue placeholder="All status" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ANY}>All status</SelectItem>
-            <SelectItem value="active">Active</SelectItem>
-            <SelectItem value="inactive">Inactive</SelectItem>
-          </SelectContent>
-        </Select>
-        <Button
-          variant={deleted ? "default" : "outline"}
-          onClick={() => {
-            setDeleted((v) => !v)
-            resetPage()
-          }}
-        >
-          {deleted ? "Showing deleted" : "Show deleted"}
-        </Button>
-      </div>
-
-      {selected.size > 0 && (
-        <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-muted/40 px-3 py-2 text-sm">
-          <span className="font-medium">{selected.size} selected</span>
-          {deleted ? (
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={bulk.isPending}
-              onClick={() => bulk.mutate("restore")}
-            >
-              Restore
-            </Button>
-          ) : (
-            <>
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={bulk.isPending}
-                onClick={() => bulk.mutate("activate")}
-              >
-                Activate
-              </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={bulk.isPending}
-                onClick={() => bulk.mutate("deactivate")}
-              >
-                Deactivate
-              </Button>
-              <ConfirmAction
-                title={`Delete ${selected.size} users?`}
-                description="They will be hidden, deactivated and signed out. You can restore them later."
-                confirmLabel="Delete"
-                onConfirm={() => bulk.mutate("delete")}
-                trigger={
-                  <Button
-                    size="sm"
-                    variant="destructive"
-                    disabled={bulk.isPending}
-                  >
-                    Delete
-                  </Button>
-                }
-              />
-            </>
-          )}
-          <Button
-            size="sm"
-            variant="ghost"
-            className="ml-auto"
-            onClick={() => setSelected(new Set())}
-          >
-            Clear
-          </Button>
-        </div>
-      )}
-
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead className="w-10">
-              <Checkbox
-                aria-label="Select all on this page"
-                checked={
-                  rowIds.length > 0 && rowIds.every((id) => selected.has(id))
-                    ? true
-                    : rowIds.some((id) => selected.has(id))
-                      ? "indeterminate"
-                      : false
-                }
-                onCheckedChange={(checked) =>
-                  setSelected(checked === true ? new Set(rowIds) : new Set())
-                }
-              />
-            </TableHead>
-            <SortableHead
-              field="fullName"
-              label="Name"
-              state={sort}
-              onChange={(next) => {
-                setSort(next)
-                resetPage()
-              }}
-            />
-            <SortableHead
-              field="email"
-              label="Email"
-              state={sort}
-              onChange={(next) => {
-                setSort(next)
-                resetPage()
-              }}
-            />
-            <TableHead>Role</TableHead>
-            <TableHead>Status</TableHead>
-            <SortableHead
-              field="lastLoginAt"
-              label="Last login"
-              state={sort}
-              onChange={(next) => {
-                setSort(next)
-                resetPage()
-              }}
-            />
-            <TableHead className="text-right">Actions</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          <TableState
-            colSpan={7}
-            loading={users.isPending}
-            empty={users.data?.data.length === 0}
-            error={users.error}
-            emptyText="No users found."
+      <ListCard>
+        <ListToolbar>
+          <Input
+            placeholder="Search name or email…"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value)
+              resetPage()
+            }}
+            className="max-w-xs"
           />
-          {users.data?.data.map((user) => (
-            <TableRow
-              key={user.id}
-              data-state={selected.has(user.id) ? "selected" : undefined}
-            >
-              <TableCell>
-                <Checkbox
-                  aria-label={`Select ${user.email}`}
-                  checked={selected.has(user.id)}
-                  onCheckedChange={(checked) =>
-                    setSelected((prev) => {
-                      const next = new Set(prev)
-                      if (checked === true) next.add(user.id)
-                      else next.delete(user.id)
-                      return next
-                    })
+          <Select
+            value={roleId}
+            onValueChange={(v) => {
+              setRoleId(v)
+              resetPage()
+            }}
+          >
+            <SelectTrigger className="w-44">
+              <SelectValue placeholder="All roles" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ANY}>All roles</SelectItem>
+              {roles.data?.data.map((role) => (
+                <SelectItem key={role.id} value={role.id}>
+                  {role.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select
+            value={status}
+            onValueChange={(v) => {
+              setStatus(v)
+              resetPage()
+            }}
+          >
+            <SelectTrigger className="w-36">
+              <SelectValue placeholder="All status" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ANY}>All status</SelectItem>
+              <SelectItem value="active">Active</SelectItem>
+              <SelectItem value="inactive">Inactive</SelectItem>
+            </SelectContent>
+          </Select>
+          <Button
+            variant={deleted ? "default" : "outline"}
+            onClick={() => {
+              setDeleted((v) => !v)
+              resetPage()
+            }}
+          >
+            {deleted ? "Showing deleted" : "Show deleted"}
+          </Button>
+        </ListToolbar>
+
+        {selected.size > 0 && (
+          <div className="flex flex-wrap items-center gap-2 border-b bg-primary-soft px-3.5 py-2 text-sm text-primary-ink">
+            <span className="font-medium">{selected.size} selected</span>
+            {deleted ? (
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={bulk.isPending}
+                onClick={() => bulk.mutate("restore")}
+              >
+                Restore
+              </Button>
+            ) : (
+              <>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={bulk.isPending}
+                  onClick={() => bulk.mutate("activate")}
+                >
+                  Activate
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={bulk.isPending}
+                  onClick={() => bulk.mutate("deactivate")}
+                >
+                  Deactivate
+                </Button>
+                <ConfirmAction
+                  title={`Delete ${selected.size} users?`}
+                  description="They will be hidden, deactivated and signed out. You can restore them later."
+                  confirmLabel="Delete"
+                  onConfirm={() => bulk.mutate("delete")}
+                  trigger={
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      disabled={bulk.isPending}
+                    >
+                      Delete
+                    </Button>
                   }
                 />
-              </TableCell>
-              <TableCell>{user.fullName ?? "—"}</TableCell>
-              <TableCell>{user.email}</TableCell>
-              <TableCell>{user.roleName}</TableCell>
-              <TableCell>
-                <Badge
-                  variant={
-                    user.deletedAt
-                      ? "destructive"
-                      : user.invited
-                        ? "outline"
-                        : user.isActive
-                          ? "default"
-                          : "secondary"
-                  }
-                >
-                  {user.deletedAt
-                    ? "Deleted"
-                    : user.invited
-                      ? "Invited"
-                      : user.isActive
-                        ? "Active"
-                        : "Inactive"}
-                </Badge>
-              </TableCell>
-              <TableCell>
-                {user.lastLoginAt
-                  ? new Date(user.lastLoginAt).toLocaleString()
-                  : "—"}
-              </TableCell>
-              <TableCell className="text-right">
-                <Button asChild variant="ghost" size="sm">
-                  <Link
-                    to="/admin/administration/users/$userId"
-                    params={{ userId: user.id }}
-                  >
-                    View
-                  </Link>
-                </Button>
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+              </>
+            )}
+            <Button
+              size="sm"
+              variant="ghost"
+              className="ml-auto"
+              onClick={() => setSelected(new Set())}
+            >
+              Clear
+            </Button>
+          </div>
+        )}
 
-      <Pagination
-        page={page}
-        totalPages={totalPages}
-        total={users.data?.meta.total}
-        onPageChange={(next) => {
-          setPage(next)
-          setSelected(new Set())
-        }}
-        pageSize={limit}
-        onPageSizeChange={(size) => {
-          setLimit(size)
-          resetPage()
-        }}
-      />
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead className="w-10">
+                <Checkbox
+                  aria-label="Select all on this page"
+                  checked={
+                    rowIds.length > 0 && rowIds.every((id) => selected.has(id))
+                      ? true
+                      : rowIds.some((id) => selected.has(id))
+                        ? "indeterminate"
+                        : false
+                  }
+                  onCheckedChange={(checked) =>
+                    setSelected(checked === true ? new Set(rowIds) : new Set())
+                  }
+                />
+              </TableHead>
+              <SortableHead
+                field="fullName"
+                label="Name"
+                state={sort}
+                onChange={(next) => {
+                  setSort(next)
+                  resetPage()
+                }}
+              />
+              <SortableHead
+                field="email"
+                label="Email"
+                state={sort}
+                onChange={(next) => {
+                  setSort(next)
+                  resetPage()
+                }}
+              />
+              <TableHead>Role</TableHead>
+              <TableHead>Status</TableHead>
+              <SortableHead
+                field="lastLoginAt"
+                label="Last login"
+                state={sort}
+                onChange={(next) => {
+                  setSort(next)
+                  resetPage()
+                }}
+              />
+              <TableHead className="text-right">Actions</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            <TableState
+              colSpan={7}
+              loading={users.isPending}
+              empty={users.data?.data.length === 0}
+              error={users.error}
+              emptyText="No users found."
+            />
+            {users.data?.data.map((user) => (
+              <TableRow
+                key={user.id}
+                data-state={selected.has(user.id) ? "selected" : undefined}
+              >
+                <TableCell>
+                  <Checkbox
+                    aria-label={`Select ${user.email}`}
+                    checked={selected.has(user.id)}
+                    onCheckedChange={(checked) =>
+                      setSelected((prev) => {
+                        const next = new Set(prev)
+                        if (checked === true) next.add(user.id)
+                        else next.delete(user.id)
+                        return next
+                      })
+                    }
+                  />
+                </TableCell>
+                <TableCell>{user.fullName ?? "—"}</TableCell>
+                <TableCell>{user.email}</TableCell>
+                <TableCell>{user.roleName}</TableCell>
+                <TableCell>
+                  <Badge
+                    variant={
+                      user.deletedAt
+                        ? "danger"
+                        : user.invited
+                          ? "warning"
+                          : user.isActive
+                            ? "success"
+                            : "neutral"
+                    }
+                  >
+                    {user.deletedAt
+                      ? "Deleted"
+                      : user.invited
+                        ? "Invited"
+                        : user.isActive
+                          ? "Active"
+                          : "Inactive"}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  {user.lastLoginAt
+                    ? new Date(user.lastLoginAt).toLocaleString()
+                    : "—"}
+                </TableCell>
+                <TableCell className="text-right">
+                  <Button asChild variant="ghost" size="sm">
+                    <Link
+                      to="/admin/administration/users/$userId"
+                      params={{ userId: user.id }}
+                    >
+                      View
+                    </Link>
+                  </Button>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+
+        <Pagination
+          page={page}
+          totalPages={totalPages}
+          total={users.data?.meta.total}
+          onPageChange={(next) => {
+            setPage(next)
+            setSelected(new Set())
+          }}
+          pageSize={limit}
+          onPageSizeChange={(size) => {
+            setLimit(size)
+            resetPage()
+          }}
+        />
+      </ListCard>
     </RequirePermission>
   )
 }

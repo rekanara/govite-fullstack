@@ -19,6 +19,8 @@ import {
   TableRow,
 } from "@app/ui/components/table"
 import {
+  ListCard,
+  ListToolbar,
   Pagination,
   TableState,
 } from "@/components/list-controls"
@@ -56,82 +58,82 @@ export function WebhooksPage() {
         title="Webhooks"
         description="Stored provider events and failed replay."
       />
-      <div className="flex gap-2">
-        <Select
-          value={status}
-          onValueChange={(v) => {
-            setStatus(v)
-            setPage(1)
-          }}
-        >
-          <SelectTrigger className="w-44">
-            <SelectValue placeholder="All statuses" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ANY}>All statuses</SelectItem>
-            <SelectItem value="received">Received</SelectItem>
-            <SelectItem value="processed">Processed</SelectItem>
-            <SelectItem value="failed">Failed</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Provider</TableHead>
-            <TableHead>Type</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead>Received</TableHead>
-            <TableHead>Error</TableHead>
-            <TableHead className="text-right">Actions</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          <TableState
-            colSpan={6}
-            loading={events.isLoading}
-            empty={events.data?.data.length === 0}
-            error={events.error}
-            emptyText="No webhook events found."
-          />
-          {events.data?.data.map((event) => (
-            <TableRow key={event.id}>
-              <TableCell>{event.provider}</TableCell>
-              <TableCell>{event.eventType}</TableCell>
-              <TableCell>
-                <Badge
-                  variant={
-                    event.status === "failed" ? "destructive" : "secondary"
-                  }
-                >
-                  {event.status}
-                </Badge>
-              </TableCell>
-              <TableCell>
-                {new Date(event.receivedAt).toLocaleString()}
-              </TableCell>
-              <TableCell className="max-w-sm truncate">
-                {event.error ?? "—"}
-              </TableCell>
-              <TableCell className="text-right">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={event.status !== "failed" || replay.isPending}
-                  onClick={() => replay.mutate(event.id)}
-                >
-                  Replay
-                </Button>
-              </TableCell>
+      <ListCard>
+        <ListToolbar>
+          <Select
+            value={status}
+            onValueChange={(v) => {
+              setStatus(v)
+              setPage(1)
+            }}
+          >
+            <SelectTrigger className="w-44">
+              <SelectValue placeholder="All statuses" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ANY}>All statuses</SelectItem>
+              <SelectItem value="received">Received</SelectItem>
+              <SelectItem value="processed">Processed</SelectItem>
+              <SelectItem value="failed">Failed</SelectItem>
+            </SelectContent>
+          </Select>
+        </ListToolbar>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Provider</TableHead>
+              <TableHead>Type</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead>Received</TableHead>
+              <TableHead>Error</TableHead>
+              <TableHead className="text-right">Actions</TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-      <Pagination
-        page={page}
-        totalPages={events.data?.meta.totalPages ?? 1}
-        onPageChange={setPage}
-      />
+          </TableHeader>
+          <TableBody>
+            <TableState
+              colSpan={6}
+              loading={events.isLoading}
+              empty={events.data?.data.length === 0}
+              error={events.error}
+              emptyText="No webhook events found."
+            />
+            {events.data?.data.map((event) => (
+              <TableRow key={event.id}>
+                <TableCell>{event.provider}</TableCell>
+                <TableCell>{event.eventType}</TableCell>
+                <TableCell>
+                  <Badge
+                    variant={event.status === "failed" ? "danger" : "neutral"}
+                  >
+                    {event.status}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  {new Date(event.receivedAt).toLocaleString()}
+                </TableCell>
+                <TableCell className="max-w-sm truncate">
+                  {event.error ?? "—"}
+                </TableCell>
+                <TableCell className="text-right">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={event.status !== "failed" || replay.isPending}
+                    onClick={() => replay.mutate(event.id)}
+                  >
+                    Replay
+                  </Button>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+        <Pagination
+          page={page}
+          totalPages={events.data?.meta.totalPages ?? 1}
+          onPageChange={setPage}
+        />
+      </ListCard>
     </RequirePermission>
   )
 }

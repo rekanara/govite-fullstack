@@ -8,6 +8,7 @@ import {
   TableHeader,
   TableRow,
 } from "@app/ui/components/table"
+import { ListCard } from "@/components/list-controls"
 import { PageHeader } from "@/components/page"
 import { RequirePermission } from "@/features/auth/require-permission"
 import { permissionsApi } from "@/features/roles/api"
@@ -23,33 +24,35 @@ export function PermissionsPage() {
         title="Permissions"
         description="Catalog defined in code (packages/contracts); read-only."
       />
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Resource</TableHead>
-            <TableHead>Action</TableHead>
-            <TableHead>Key</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {isPending && (
+      <ListCard>
+        <Table>
+          <TableHeader>
             <TableRow>
-              <TableCell colSpan={3}>Loading…</TableCell>
+              <TableHead>Resource</TableHead>
+              <TableHead>Action</TableHead>
+              <TableHead>Key</TableHead>
             </TableRow>
-          )}
-          {data?.permissions.map((p) => (
-            <TableRow key={`${p.resource}.${p.action}`}>
-              <TableCell>{p.resource}</TableCell>
-              <TableCell>{p.action}</TableCell>
-              <TableCell>
-                <Badge variant="secondary" className="font-mono">
-                  {p.resource}.{p.action}
-                </Badge>
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHeader>
+          <TableBody>
+            {isPending && (
+              <TableRow>
+                <TableCell colSpan={3}>Loading…</TableCell>
+              </TableRow>
+            )}
+            {data?.permissions.map((p) => (
+              <TableRow key={`${p.resource}.${p.action}`}>
+                <TableCell>{p.resource}</TableCell>
+                <TableCell>{p.action}</TableCell>
+                <TableCell>
+                  <Badge variant="neutral" className="font-mono">
+                    {p.resource}.{p.action}
+                  </Badge>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </ListCard>
     </RequirePermission>
   )
 }
