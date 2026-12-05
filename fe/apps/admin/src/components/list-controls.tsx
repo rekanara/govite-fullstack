@@ -1,3 +1,4 @@
+import type { ReactNode } from "react"
 import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon } from "lucide-react"
 import { Button } from "@app/ui/components/button"
 import {
@@ -9,6 +10,23 @@ import {
 } from "@app/ui/components/select"
 import { Skeleton } from "@app/ui/components/skeleton"
 import { TableCell, TableHead, TableRow } from "@app/ui/components/table"
+
+/** Card that holds a list: toolbar on top, table, pagination as footer. */
+export function ListCard({ children }: { children: ReactNode }) {
+  return (
+    <div className="overflow-hidden rounded-xl border bg-card [&>[data-slot=pagination]]:border-t [&>[data-slot=pagination]]:bg-subtle [&>[data-slot=pagination]]:px-3.5 [&>[data-slot=pagination]]:py-3">
+      {children}
+    </div>
+  )
+}
+
+export function ListToolbar({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-center gap-2 border-b p-3.5">
+      {children}
+    </div>
+  )
+}
 
 export const PAGE_SIZES = [10, 20, 50, 100] as const
 
@@ -137,13 +155,20 @@ export function Pagination({
   onPageSizeChange?: (size: number) => void
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-end gap-2">
+    <div
+      data-slot="pagination"
+      className="flex flex-wrap items-center justify-end gap-2"
+    >
+      <span className="mr-auto text-sm text-muted-foreground">
+        {total !== undefined && `${total} total · `}Page {page} of{" "}
+        {Math.max(totalPages, 1)}
+      </span>
       {pageSize !== undefined && onPageSizeChange && (
         <Select
           value={String(pageSize)}
           onValueChange={(v) => onPageSizeChange(Number(v))}
         >
-          <SelectTrigger className="h-8 w-28" aria-label="Rows per page">
+          <SelectTrigger size="sm" className="w-28" aria-label="Rows per page">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -155,10 +180,6 @@ export function Pagination({
           </SelectContent>
         </Select>
       )}
-      <span className="text-sm text-muted-foreground">
-        {total !== undefined && `${total} total · `}Page {page} of{" "}
-        {Math.max(totalPages, 1)}
-      </span>
       <Button
         variant="outline"
         size="sm"

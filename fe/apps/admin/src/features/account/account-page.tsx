@@ -2,11 +2,8 @@ import { useState, type FormEvent } from "react"
 import { SECURITY_POLICY } from "@app/contracts"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@app/ui/components/avatar"
+import { Avatar, AvatarFallback, AvatarImage } from "@app/ui/components/avatar"
+import { Badge } from "@app/ui/components/badge"
 import { Button } from "@app/ui/components/button"
 import { Checkbox } from "@app/ui/components/checkbox"
 import {
@@ -136,9 +133,7 @@ export function AccountPage() {
             <CardDescription className="flex flex-wrap items-center gap-2">
               <span>{user?.email}</span>
               {user?.emailVerified ? (
-                <span className="rounded-full bg-emerald-500/10 px-2 py-0.5 text-xs text-emerald-700">
-                  Verified
-                </span>
+                <Badge variant="success">Verified</Badge>
               ) : (
                 <Button
                   type="button"
@@ -331,7 +326,7 @@ export function AccountPage() {
               )}
             </div>
           </CardHeader>
-          <CardContent className="grid gap-3">
+          <CardContent className="grid grid-cols-1 gap-3">
             {(sessions.data ?? []).map((session) => (
               <div
                 key={session.id}

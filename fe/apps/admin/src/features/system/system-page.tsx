@@ -103,9 +103,7 @@ export function SystemPage() {
                       </span>
                     )}
                     <Badge
-                      variant={
-                        check.status === "up" ? "default" : "destructive"
-                      }
+                      variant={check.status === "up" ? "success" : "danger"}
                     >
                       {check.status === "up" ? "Up" : "Down"}
                     </Badge>
@@ -136,7 +134,7 @@ export function SystemPage() {
                       </p>
                     </div>
                     <Badge
-                      variant={data.integrations[key] ? "default" : "secondary"}
+                      variant={data.integrations[key] ? "success" : "neutral"}
                     >
                       {data.integrations[key] ? "Configured" : "Not configured"}
                     </Badge>

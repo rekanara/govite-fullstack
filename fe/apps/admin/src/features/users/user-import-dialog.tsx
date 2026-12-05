@@ -134,9 +134,7 @@ export function UserImportDialog() {
                       <TableCell>{r.role || "—"}</TableCell>
                       <TableCell
                         className={
-                          r.errors.length
-                            ? "text-destructive"
-                            : "text-emerald-600"
+                          r.errors.length ? "text-destructive" : "text-success"
                         }
                       >
                         {r.errors.length ? r.errors.join("; ") : "OK"}

@@ -39,11 +39,11 @@ export function NotificationBell() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label="Notifications">
+        <Button variant="outline" size="icon" aria-label="Notifications">
           <span className="relative">
             <BellIcon />
             {unread > 0 && (
-              <span className="text-destructive-foreground absolute -top-1 -right-1 min-w-4 rounded-full bg-destructive px-1 text-[10px] leading-4">
+              <span className="absolute -top-1.5 -right-1.5 min-w-4 rounded-full bg-destructive px-1 text-[10px] leading-4 font-semibold text-destructive-foreground">
                 {unread > 9 ? "9+" : unread}
               </span>
             )}

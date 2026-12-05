@@ -144,7 +144,7 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
         {!challenge.setupRequired && (
           <button
             type="button"
-            className="text-xs text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
+            className="text-xs font-semibold text-primary hover:underline"
             onClick={() => {
               setUseBackup((v) => !v)
               setError(null)
@@ -185,7 +185,7 @@ export function LoginForm({ redirectTo }: { redirectTo?: string }) {
           <Label htmlFor="password">Password</Label>
           <Link
             to="/forgot-password"
-            className="text-xs text-muted-foreground underline-offset-4 hover:text-primary hover:underline"
+            className="text-xs font-semibold text-primary hover:underline"
           >
             Forgot password?
           </Link>
