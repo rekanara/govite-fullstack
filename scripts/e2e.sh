@@ -15,6 +15,9 @@ export JWT_ACCESS_SECRET="${JWT_ACCESS_SECRET:-$(printf 's%.0s' {1..32})}"
 export REFRESH_TOKEN_PEPPER="${REFRESH_TOKEN_PEPPER:-$(printf 'p%.0s' {1..16})}"
 export WEB_URL="http://localhost:4173" LOG_LEVEL=silent APP_PORT="$port"
 export THROTTLE_LIMIT=100000 LOGIN_THROTTLE_LIMIT=100000
+# In-memory limits: keep the e2e burst out of the dev Redis (be/.env), where it
+# would rate-limit the dev API on the same IP for the next minute.
+export REDIS_URL=""
 go build -o bin/api ./cmd/api
 ./bin/api migrate >/dev/null
 ./bin/api seed >/dev/null
